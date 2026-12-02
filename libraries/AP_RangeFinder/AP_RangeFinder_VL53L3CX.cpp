@@ -211,8 +211,7 @@ bool AP_RangeFinder_VL53L3CX::init(uint8_t address)
         printf("VL53L3CX[0x%02x]: StartMeasurement failed status=%d\n", unsigned(i2c_address), int(status));
         return false;
     }
-    hal.console->printf("VL53 0x%02x StartMeasurement status=%d\n",
-       address, status);
+
     hal.scheduler->delay(MEASUREMENT_TIME_MS);
 
     dev->register_periodic_callback(MEASUREMENT_TIME_MS * 1000,
@@ -247,8 +246,6 @@ bool AP_RangeFinder_VL53L3CX::range_status_ok(uint8_t status)
     return false;
 }
 
-static uint32_t last_print_ms[2] {};
-
 /**
  * Read the latest multi-target measurement and choose the highest confidence range.
  *
@@ -261,16 +258,7 @@ bool AP_RangeFinder_VL53L3CX::get_reading(uint16_t &reading_mm)
     uint8_t ready = 0;
     const uint8_t idx = (i2c_address == 0x30) ? 0 : 1;
     VL53LX_Error status = sensor.VL53LX_GetMeasurementDataReady(&ready);
-    /*hal.console->printf("0x%02x ready=%u INT=%u\n",
-       i2c_address, ready,
-       hal.gpio->read(i2c_address == 0x30
-           ? 6
-           : 8));*/
-    if (AP_HAL::millis() - last_print_ms[idx] > 1000) {
-        hal.console->printf("VL53L3CX 0x%02x: ready=%u status=%d\n",
-            i2c_address, ready, int(status));
-        last_print_ms[idx] = AP_HAL::millis();
-    }
+
     if (status != VL53LX_ERROR_NONE) {
         sensor.VL53LX_ClearInterruptAndStartMeasurement();
         return false;
@@ -280,16 +268,10 @@ bool AP_RangeFinder_VL53L3CX::get_reading(uint16_t &reading_mm)
     }
 
     VL53LX_MultiRangingData_t ranging_data;
-    status = sensor.VL53LX_GetMultiRangingData(&ranging_data);
-    hal.console->printf("VL53 0x%02x stream_count=%u objects=%u\n",
-       i2c_address,
-       ranging_data.StreamCount,
-       ranging_data.NumberOfObjectsFound);
+    sensor.VL53LX_GetMultiRangingData(&ranging_data);
 
     // Always clear interrupt and trigger next continuous measurement to prevent stall
     status = sensor.VL53LX_ClearInterruptAndStartMeasurement();
-    hal.console->printf("VL53 0x%02x restart status=%d\n", i2c_address, status);
-
     if (status != VL53LX_ERROR_NONE) {
         return false;
     }
