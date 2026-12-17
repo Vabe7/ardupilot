@@ -67,3 +67,9 @@ NTF_LED_LEN     2
 
 # Compass
 COMPASS_OFFS_MAX 4000 # StampFly motors have huge interference
+
+# Optical Flow 
+FLOW_TYPE 2
+FLOW_ORIENT_YAW 18000
+FLOW_FxSCALER 480
+FLOW_FYSCALER 480
