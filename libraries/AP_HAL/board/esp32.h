@@ -97,6 +97,11 @@
 #define AP_COMPASS_BACKEND_DEFAULT_ENABLED 0
 #endif
 
+// turn off optical flow by default..
+#ifndef AP_OPTICALFLOW_ENABLED
+#define AP_OPTICALFLOW_ENABLED 0
+#endif
+
 // we don't need 32, 16 is enough
 #define NUM_SERVO_CHANNELS 16
 
@@ -106,7 +111,6 @@
 //turn off a bunch of advanced plane scheduler table things. see Plane.cpp
 #define AP_ADVANCEDFAILSAFE_ENABLED 0
 #define AP_ICENGINE_ENABLED 0
-#define AP_OPTICALFLOW_ENABLED 0
 #define AP_RPM_ENABLED 0
 #define AP_AIRSPEED_AUTOCAL_ENABLE 0
 #define HAL_MOUNT_ENABLED 0
